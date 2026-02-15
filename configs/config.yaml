@@ -1,0 +1,126 @@
+# Morocco Flood Prediction AI - Configuration
+
+# Morocco Major Cities and Regions (for data collection)
+morocco:
+  cities:
+    - name: "Casablanca"
+      lat: 33.5731
+      lon: -7.5898
+      region: "Casablanca-Settat"
+    - name: "Rabat"
+      lat: 34.0209
+      lon: -6.8416
+      region: "Rabat-Salé-Kénitra"
+    - name: "Marrakech"
+      lat: 31.6295
+      lon: -7.9811
+      region: "Marrakech-Safi"
+    - name: "Fes"
+      lat: 34.0331
+      lon: -5.0003
+      region: "Fès-Meknès"
+    - name: "Tangier"
+      lat: 35.7595
+      lon: -5.8340
+      region: "Tanger-Tétouan-Al Hoceïma"
+    - name: "Agadir"
+      lat: 30.4278
+      lon: -9.5981
+      region: "Souss-Massa"
+    - name: "Oujda"
+      lat: 34.6867
+      lon: -1.9114
+      region: "Oriental"
+    - name: "Kenitra"
+      lat: 34.2610
+      lon: -6.5802
+      region: "Rabat-Salé-Kénitra"
+    - name: "Tetouan"
+      lat: 35.5785
+      lon: -5.3684
+      region: "Tanger-Tétouan-Al Hoceïma"
+    - name: "Safi"
+      lat: 32.2994
+      lon: -9.2372
+      region: "Marrakech-Safi"
+
+  # High flood risk zones
+  flood_risk_zones:
+    - name: "Oued Sebou Basin"
+      lat: 34.26
+      lon: -6.58
+    - name: "Oued Bouregreg Basin"
+      lat: 34.02
+      lon: -6.84
+    - name: "Oued Tensift Basin"
+      lat: 31.63
+      lon: -7.98
+    - name: "Oued Oum Er-Rbia Basin"
+      lat: 32.88
+      lon: -7.40
+    - name: "Oued Moulouya Basin"
+      lat: 34.69
+      lon: -1.91
+    - name: "Oued Sous Basin"
+      lat: 30.43
+      lon: -9.60
+
+# Weather API Configuration
+api:
+  open_meteo:
+    base_url: "https://archive-api.open-meteo.com/v1/archive"
+    forecast_url: "https://api.open-meteo.com/v1/forecast"
+    variables:
+      - "temperature_2m"
+      - "relative_humidity_2m"
+      - "dew_point_2m"
+      - "precipitation"
+      - "rain"
+      - "snowfall"
+      - "surface_pressure"
+      - "wind_speed_10m"
+      - "wind_direction_10m"
+      - "soil_moisture_0_to_7cm"
+      - "soil_moisture_7_to_28cm"
+  
+  openweather:
+    base_url: "https://api.openweathermap.org/data/2.5"
+    # API key should be set in environment variable: OPENWEATHER_API_KEY
+
+# Model Configuration
+model:
+  sequence_length: 30  # Days of historical data to consider
+  prediction_horizon: 7  # Days to predict ahead
+  
+  features:
+    - "precipitation"
+    - "temperature_2m"
+    - "relative_humidity_2m"
+    - "soil_moisture_0_to_7cm"
+    - "soil_moisture_7_to_28cm"
+    - "wind_speed_10m"
+    - "surface_pressure"
+    - "rain_7d_sum"
+    - "rain_14d_sum"
+    - "rain_30d_sum"
+    - "precipitation_anomaly"
+  
+  training:
+    test_size: 0.2
+    validation_size: 0.1
+    random_state: 42
+    epochs: 100
+    batch_size: 32
+    learning_rate: 0.001
+    early_stopping_patience: 10
+
+# Flood Risk Thresholds (mm of precipitation)
+flood_thresholds:
+  low_risk: 20  # mm in 24h
+  moderate_risk: 40  # mm in 24h
+  high_risk: 60  # mm in 24h
+  extreme_risk: 80  # mm in 24h
+  
+  # Combined thresholds
+  soil_saturation_threshold: 0.85  # 85% soil moisture
+  cumulative_3day_rain: 100  # mm in 3 days
